@@ -847,13 +847,15 @@ app.post("/api/questions/:questionId/review", async (req, res) => {
     if (action === "remember") {
       const nextCorrect = (q.correct_attempts || 0) + 1;
       const currentStage = q.review_stage || 1;
-      const shouldArchive = currentStage >= 30 || q.days_old >= 30;
+      const lastStage = INTERVAL_STAGES[INTERVAL_STAGES.length - 1]; // newly added
+      // const shouldArchive = currentStage >= 30 || q.days_old >= 30;
+      const shouldArchive = currentStage >= lastStage;
 
       const idx = INTERVAL_STAGES.indexOf(currentStage);
       const nextStage =
         idx >= 0 && idx < INTERVAL_STAGES.length - 1
           ? INTERVAL_STAGES[idx + 1]
-          : 30;
+          : lastStage;
 
       const updated = await pool.query(
         `UPDATE vault_questions
