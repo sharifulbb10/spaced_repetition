@@ -671,15 +671,15 @@ app.get("/api/vaults/:vaultId/profile", async (req, res) => {
          updated_at,
          FLOOR(EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400)::int AS days_old
        FROM vault_questions
-      //  WHERE vault_id = $1
-      //    AND is_archived = false
-      //    AND FLOOR(EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400)::int IN (1, 3, 7, 15, 30)
-      //    AND FLOOR(EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400)::int >= review_stage
-      //    AND (last_reviewed_at IS NULL OR last_reviewed_at::date < CURRENT_DATE)
-      WHERE vault_id = $1
-        AND is_archived = false
-        AND COALESCE(last_reviewed_at, created_at)::date + review_stage <= CURRENT_DATE
-       ORDER BY ${orderClause}`,
+      --  WHERE vault_id = $1
+      --    AND is_archived = false
+      --    AND FLOOR(EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400)::int IN (1, 3, 7, 15, 30)
+      --    AND FLOOR(EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400)::int >= review_stage
+      --    AND (last_reviewed_at IS NULL OR last_reviewed_at::date < CURRENT_DATE)
+        WHERE vault_id = $1
+          AND is_archived = false
+          AND COALESCE(last_reviewed_at, created_at)::date + review_stage <= CURRENT_DATE
+          ORDER BY ${orderClause}`,
       [vaultId]
     );
 
