@@ -97,7 +97,7 @@ function QuestionCueCardContent() {
       if (action === "remember") {
         setNotice(
           data.archived
-            ? "Completed 30-day cycle! This quiz is now archived."
+            ? "Completed all review stages! This quiz is now archived."
             : "Marked as remembered! Scheduled for your next interval."
         );
       } else {
