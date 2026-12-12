@@ -827,15 +827,29 @@ app.post("/api/questions/:questionId/review", async (req, res) => {
     if (!(await ownsQuestion(questionId, req.userId))) {
       return res.status(404).json({ error: "Question not found." });
     }
+    // const { rows } = await pool.query(
+    //   `SELECT
+    //      question_id,
+    //      correct_attempts,
+    //      incorrect_attempts,
+    //      review_stage,
+    //      FLOOR(EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400)::int AS days_old
+    //    FROM vault_questions
+    //    WHERE question_id = $1`,
+    //   [questionId]
+    // );
+
     const { rows } = await pool.query(
       `SELECT
-         question_id,
-         correct_attempts,
-         incorrect_attempts,
-         review_stage,
-         FLOOR(EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400)::int AS days_old
-       FROM vault_questions
-       WHERE question_id = $1`,
+        question_id,
+        correct_attempts,
+        incorrect_attempts,
+        review_stage,
+        (is_archived = false
+          AND COALESCE(last_reviewed_at, created_at)::date + review_stage <= CURRENT_DATE) AS is_due,
+        FLOOR(EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400)::int AS days_old
+      FROM vault_questions
+      WHERE question_id = $1`,
       [questionId]
     );
 
@@ -845,6 +859,10 @@ app.post("/api/questions/:questionId/review", async (req, res) => {
     }
 
     if (action === "remember") {
+      // Early-review guard: practicing a question that isn't due changes nothing
+      if (!q.is_due) {
+        return res.json({ archived: false, practiceOnly: true });
+      }
       const nextCorrect = (q.correct_attempts || 0) + 1;
       const currentStage = q.review_stage || 1;
       const lastStage = INTERVAL_STAGES[INTERVAL_STAGES.length - 1]; // newly added
