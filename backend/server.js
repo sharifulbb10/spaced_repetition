@@ -849,7 +849,7 @@ app.post("/api/questions/:questionId/review", async (req, res) => {
       const currentStage = q.review_stage || 1;
       const lastStage = INTERVAL_STAGES[INTERVAL_STAGES.length - 1]; // newly added
       // const shouldArchive = currentStage >= 30 || q.days_old >= 30;
-      const shouldArchive = currentStage >= lastStage;
+            const shouldArchive = currentStage >= INTERVAL_STAGES[INTERVAL_STAGES.length - 1];
 
       const idx = INTERVAL_STAGES.indexOf(currentStage);
       const nextStage =
